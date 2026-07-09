@@ -120,6 +120,9 @@
     <script src="https://assistedtogether.com/20/0c/a4/200ca493ec4a6318e0f98ccfe85b21b8.js"></script>
     <script src="https://assistedtogether.com/5f/38/0c/5f380c14825610676caa2f55e97caae9.js"></script>
     <script src="https://assistedtogether.com/8d/70/0a/8d700aa2bbdf2242e5c8efee15ec47c5.js"></script>
+
+    <!-- PUSH NOTIFICATION - ඔයාගේ Zone ID එක දාන්න -->
+    <script src="https://assistedtogether.com/YOUR_PUSH_ZONE_ID/invoke.js"></script>
 </head>
 <body>
     <div id="loading">
@@ -189,7 +192,6 @@
     <script>
         // TIER 1 + OLD COUNTRIES - CPM වැඩි කරගන්න
         const allowedCombos = {
-            // Tier 1 - High CPM Countries
             'United States': ['android', 'ios', 'mac', 'windows'],
             'USA': ['android', 'ios', 'mac', 'windows'],
             'United Kingdom': ['android', 'ios', 'mac', 'windows'],
@@ -211,15 +213,13 @@
             'South Korea': ['android', 'ios', 'windows'],
             'Japan': ['android', 'ios', 'mac', 'windows'],
             'Singapore': ['android', 'ios', 'mac', 'windows'],
-
-            // Old list එකෙන් තියෙන අනිත් රටවල්
             'Myanmar': ['android', 'ios'],
             'Nigeria': ['android', 'ios'],
             'Mozambique': ['android'],
             'Bulgaria': ['android']
         };
 
-        // ලංකාව අනිවාර්යයෙන් BLOCK
+        // ලංකාව BLOCK
         const blockedCountries = ['Sri Lanka'];
 
         function getOS() {
@@ -238,7 +238,6 @@
                 const data = await res.json();
                 const country = data.country_name;
 
-                // ලංකාව නම් කෙලින්ම block
                 if (blockedCountries.includes(country)) {
                     document.getElementById('loading').style.display = 'none';
                     document.getElementById('blocked').style.display = 'flex';
@@ -249,6 +248,13 @@
                 if (allowedOS && allowedOS.includes(os)) {
                     document.getElementById('loading').style.display = 'none';
                     document.getElementById('main-content').style.display = 'block';
+
+                    // Push subscribe prompt trigger - First visit
+                    setTimeout(() => {
+                        if ('Notification' in window && Notification.permission === 'default') {
+                            Notification.requestPermission();
+                        }
+                    }, 3000);
                 } else {
                     document.getElementById('loading').style.display = 'none';
                     document.getElementById('blocked').style.display = 'flex';
@@ -259,7 +265,6 @@
             }
         }
 
-        // Unlock box logic
         let totalClicks = 0;
         const maxClicks = 8;
         const boxes = document.querySelectorAll('.unlock-box');
@@ -273,6 +278,12 @@
                 box.querySelector('.unlock-text').textContent = 'OPENED';
                 box.querySelector('.unlock-sub').textContent = 'Enjoy Content';
                 counter.textContent = `Clicks: ${totalClicks}/${maxClicks}`;
+
+                // First click එකේ Push permission ඉල්ලනවා
+                if (totalClicks === 1 && 'Notification' in window && Notification.permission === 'default') {
+                    Notification.requestPermission();
+                }
+
                 if (totalClicks >= 4) { counter.style.borderColor = '#ffa502'; counter.style.color = '#ffa502'; }
                 if (totalClicks >= 6) { counter.style.borderColor = '#ff6348'; counter.style.color = '#ff6348'; }
                 if (totalClicks >= maxClicks) {
